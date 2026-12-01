@@ -26,6 +26,10 @@ for item in root['items']:
 info=plistlib.loads((P/'prefs/Resources/Info.plist').read_bytes())
 check(info['CFBundleExecutable']=='LockXTimePlusPrefs','Preference bundle executable')
 check(info['NSPrincipalClass']=='LXTRootListController','Principal class')
+prefs_make=(P/'prefs/Makefile').read_text()
+check('LockXTimePlusPrefs_RESOURCE_FILES = Resources/Root.plist' in prefs_make,'Preference Root.plist included in bundle')
+for resource in ['Resources/Icon.png','Resources/Icon@2x.png','Resources/Icon@3x.png']:
+    check(resource in prefs_make,'Preference icon included: '+resource)
 entry=plistlib.loads((P/'layout/Library/PreferenceLoader/Preferences/LockXTimePlusPrefs.plist').read_bytes())['entry']
 check(entry['bundle']==info['CFBundleExecutable'],'PreferenceLoader bundle matches')
 check(entry['detail']==info['NSPrincipalClass'],'PreferenceLoader controller matches')
