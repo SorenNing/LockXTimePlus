@@ -1,0 +1,13 @@
+Package: com.ning.lockxtimeplus
+Name: LockXTime+
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Lock screen clock X/Y stretching with live settings, safe reset, validated preferences and reversible transforms. No automatic respring.
+Depiction: https://github.com/ning682/LockXTimePlus
+Homepage: https://github.com/ning682/LockXTimePlus
+Maintainer: Ning
+Author: Ning&xien999
+Section: Tweaks
+Icon: file:///usr/share/icons/com.ning.lockxtimeplus.png
+Depends: mobilesubstrate, preferenceloader, firmware (>= 14.0)
+Conflicts: com.xien999.lockxtime

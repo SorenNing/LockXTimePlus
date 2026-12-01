@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Structural checks supplement (not replace) native UIKit runtime tests."""
+from pathlib import Path
+import plistlib, re, struct
+P=Path(__file__).resolve().parents[1]
+checks=[]
+def check(ok,label):
+    if not ok: raise AssertionError(label)
+    checks.append(label)
+root=plistlib.loads((P/'prefs/Resources/Root.plist').read_bytes())
+controller=(P/'prefs/LXTRootListController.m').read_text()
+source=(P/'Tweak.m').read_text()
+control=dict(line.split(': ',1) for line in (P/'control').read_text().splitlines() if ': ' in line)
+check(control['Author']=='Ning&xien999','Author includes upstream')
+check(control['Package']=='com.ning.lockxtimeplus','Independent package ID')
+check(control['Homepage']=='https://github.com/ning682/LockXTimePlus','Independent repository')
+check('com.xien999.lockxtime' in control['Conflicts'],'No double original hook')
+check('preferenceloader' in control['Depends'],'Settings loader dependency')
+check('Xien999' in (P/'LICENSE').read_text() and 'MIT License' in (P/'LICENSE').read_text(),'MIT notice preserved')
+for item in root['items']:
+    action=item.get('action')
+    if action: check(bool(re.search(r'-\s*\(void\)'+re.escape(action)+r'\b',controller)),f'Action {action} implemented')
+    if 'key' in item:
+        check(item['key'] in ['Enabled','StretchX','StretchY'],'Known preference key')
+        check(item['defaults']==control['Package'],'Matching preferences domain')
+info=plistlib.loads((P/'prefs/Resources/Info.plist').read_bytes())
+check(info['CFBundleExecutable']=='LockXTimePlusPrefs','Preference bundle executable')
+check(info['NSPrincipalClass']=='LXTRootListController','Principal class')
+entry=plistlib.loads((P/'layout/Library/PreferenceLoader/Preferences/LockXTimePlusPrefs.plist').read_bytes())['entry']
+check(entry['bundle']==info['CFBundleExecutable'],'PreferenceLoader bundle matches')
+check(entry['detail']==info['NSPrincipalClass'],'PreferenceLoader controller matches')
+for rel,size in [('prefs/Resources/Icon.png',29),('prefs/Resources/Icon@2x.png',58),('prefs/Resources/Icon@3x.png',87),('assets/package-icon-128.png',128),('assets/package-icon-256.png',256),('layout/usr/share/icons/com.ning.lockxtimeplus.png',512)]:
+    b=(P/rel).read_bytes(); check(b[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',b[16:24])==(size,size),'Icon '+rel)
+check('CSProminentTimeView' in source,'Scoped time view only')
+check('setFrame:' not in source,'No geometry-setter hook')
+check('LXTHooksInstalled = YES' in source,'Install-once guard')
+check('@finally' in source and 'state.applying = NO' in source,'Exception-safe per-view guard')
+check('weakObjectsHashTable' in source,'No strong view retention')
+check('LXTRestore(view, state);' in source,'Reversible ownership-aware transforms')
+check('dispatch_get_main_queue()' in source,'Main queue refresh')
+for forbidden in ['SBSRelaunchAction','FBSSystemService','killall','posix_spawn','system(','doRespring','m34 =']:
+    check(forbidden not in source+controller,'No unsafe/fake path '+forbidden)
+check(not (P/'Tweak.xm').exists(),'No obsolete source built by mistake')
+for file in P.rglob('*.plist'):
+    if '.git' not in file.parts: plistlib.loads(file.read_bytes())
+print(f'{len(checks)} source/resource checks PASS')
