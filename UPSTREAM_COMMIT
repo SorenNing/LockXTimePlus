@@ -1,0 +1,5 @@
+Repository: https://github.com/xien999/LockXTime
+Commit: 591281c58b9489745db26f8147d224bc580bc80d
+License: MIT
+Upstream author: Xien999
+Modifications: Ning&xien999 attribution; native Objective-C hooks, ownership-aware reversible transforms, validated live preferences, removal of relaunch path, regression tests and dual-architecture packaging.

@@ -3,7 +3,8 @@
 #import <math.h>
 
 static NSString *const LXTPrefsDomain = @"com.ning.lockxtimeplus";
-static const char *const LXTNotifyName = "com.ning.lockxtimeplus/prefsChanged";
+static NSString *const LXTNotifyName = @"com.ning.lockxtimeplus/prefsChanged";
+static const char *const LXTNotifyNameUTF8 = "com.ning.lockxtimeplus/prefsChanged";
 
 static inline NSDictionary *LXTDefaults(void) {
     return @{ @"Enabled": @YES, @"StretchX": @1.0, @"StretchY": @1.0 };

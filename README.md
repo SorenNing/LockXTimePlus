@@ -20,7 +20,7 @@ Lock-screen clock X/Y stretching, derived from [xien999/LockXTime](https://githu
 
 移除了源码中不安全的注销路径，并统一偏好读写、修复变换叠加和恢复问题。但没有上游随机设置崩溃的设备日志，不能宣称覆盖了所有未知根因。
 
-`tools/test_native.py` 在 iOS Simulator 的真实 UIKit 中验证钩子安装、参数校验、布局幂等、原生变换恢复和窗口生命周期；这不等于已在真实 SpringBoard 或用户设备验证。iOS 14 只表示编译最低版本，实际功能需要目标系统存在 `CSProminentTimeView`。不保证所有 iOS/其它时钟插件组合兼容。
+`tests/run_uikit.py` 在 iOS Simulator 的真实 UIKit 中验证钩子安装、参数校验、布局幂等、原生变换恢复和窗口生命周期；这不等于已在真实 SpringBoard 或用户设备验证。iOS 14 只表示编译最低版本，实际功能需要目标系统存在 `CSProminentTimeView`。不保证所有 iOS/其它时钟插件组合兼容。
 
 ## 构建与安装
 

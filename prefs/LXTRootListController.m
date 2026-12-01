@@ -3,11 +3,20 @@
 #import <notify.h>
 #import "../LXTPreferences.h"
 
+@interface LXTRootListController ()
+@property(nonatomic, strong) NSMutableArray *lxtSpecifiers;
+@end
+
 @implementation LXTRootListController
 
-- (NSArray *)specifiers {
-    if (!_specifiers) _specifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
-    return _specifiers;
+- (NSMutableArray *)specifiers {
+    if (!self.lxtSpecifiers) self.lxtSpecifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
+    return self.lxtSpecifiers;
+}
+
+- (void)reloadSpecifiers {
+    self.lxtSpecifiers = nil;
+    [super reloadSpecifiers];
 }
 
 - (id)readPreferenceValue:(PSSpecifier *)specifier {
@@ -24,7 +33,7 @@
     CFPreferencesSetAppValue((__bridge CFStringRef)key, (__bridge CFPropertyListRef)validated,
                              (__bridge CFStringRef)LXTPrefsDomain);
     CFPreferencesAppSynchronize((__bridge CFStringRef)LXTPrefsDomain);
-    notify_post(LXTNotifyName);
+    notify_post(LXTNotifyNameUTF8);
 }
 
 - (void)resetDefaults {
@@ -38,7 +47,7 @@
 
 - (void)applyNow {
     CFPreferencesAppSynchronize((__bridge CFStringRef)LXTPrefsDomain);
-    notify_post(LXTNotifyName);
+    notify_post(LXTNotifyNameUTF8);
     [self reloadSpecifiers];
 }
 

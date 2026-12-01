@@ -159,7 +159,7 @@ __attribute__((constructor)) static void LXTInitialize(void) {
                     LXTInstall();
                 }];
             CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), NULL,
-                LXTPrefsChanged, (__bridge CFStringRef)@(LXTNotifyName), NULL,
+                LXTPrefsChanged, (__bridge CFStringRef)LXTNotifyName, NULL,
                 CFNotificationSuspensionBehaviorCoalesce);
         });
     }

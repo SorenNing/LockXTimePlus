@@ -1,0 +1,35 @@
+name: Build and verify dual architecture packages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lockxtimeplus-manual-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact source commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Inspect Xcode toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphonesimulator --show-sdk-version
+          git rev-parse HEAD
+      - name: Verify sources and resources
+        run: python3 tests/check_source.py
+      - name: Execute production transforms and hook ABI in real UIKit
+        run: python3 tests/run_uikit.py
+      - name: Compile sign and independently verify both Debian packages
+        run: python3 tools/build_native.py
+      - name: Collect packages and verification receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: LockXTimePlus-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
