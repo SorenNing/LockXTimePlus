@@ -5,8 +5,9 @@ from pathlib import Path
 P=Path(__file__).resolve().parents[1]
 def run(*args, check=True, timeout=180):
     print('+',*map(str,args),flush=True)
-    x=subprocess.run(list(map(str,args)),cwd=P,check=check,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=timeout)
+    x=subprocess.run(list(map(str,args)),cwd=P,check=False,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=timeout)
     if x.stdout: print(x.stdout,flush=True)
+    if check: x.check_returncode()
     return x.stdout.strip()
 if sys.platform!='darwin': raise SystemExit('Native macOS Xcode simulator required')
 arch=platform.machine()
