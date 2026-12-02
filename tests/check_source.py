@@ -48,6 +48,14 @@ check(not (P/'Tweak.xm').exists(),'No obsolete source built by mistake')
 workflow=(P/'.github/workflows/build.yml').read_text()
 check('workflow_dispatch:' in workflow and '\n  push:' not in workflow,'Manual-only trigger')
 check('runs-on: macos-15-intel' in workflow,'x64 macOS runner avoids arm64 capacity queue')
+check(workflow.index('tools/build_native.py') < workflow.index('tests/run_uikit.py'),
+    'Packages are built before the optional simulator gate')
+check('continue-on-error: true' in workflow.split('tests/run_uikit.py')[0],
+    'Simulator gate cannot hide a verified package')
+runner_text=(P/'tests/run_uikit.py').read_text()
+check('v<=(18,)' in runner_text and 'arm64-only' in runner_text,
+    'Simulator gate skips arm64-only runtimes on x86_64 hosts')
+check('TimeoutExpired' in runner_text,'Simulator boot timeout is treated as infrastructure')
 check('sys.platform' in (P/'tools/build_native.py').read_text(),'Package script requires genuine macOS toolchain')
 check('lxtSpecifiers' not in controller and bool(re.search(
     r'if\s*\(!_specifiers\)\s*_specifiers\s*=\s*\[self loadSpecifiersFromPlistName:@"Root" target:self\];\s*return _specifiers;', controller)),

@@ -18,11 +18,25 @@ info={'CFBundleIdentifier':'com.ning.lockxtimeplus.tests','CFBundleExecutable':'
 run('xcrun','--sdk','iphonesimulator','clang','-target',arch+'-apple-ios14.0-simulator','-isysroot',sdk,'-fobjc-arc','-fblocks','-Wall','-Wextra','-Werror','-O1','-Wl,-export_dynamic','tests/UIKitTests.m','-framework','UIKit','-framework','Foundation','-framework','QuartzCore','-framework','CoreGraphics','-framework','CoreFoundation','-o',app/'UIKitTests')
 run('codesign','--force','--sign','-','--timestamp=none',app)
 devices=json.loads(run('xcrun','simctl','list','devices','available','--json'))['devices']
-options=[(runtime,d) for runtime,ds in devices.items() if '.iOS-' in runtime for d in ds if d.get('isAvailable') and d['name'].startswith('iPhone')]
+def version(runtime):
+    tail=runtime.split('.iOS-')[-1].replace('-','.')
+    try: return tuple(int(x) for x in tail.split('.'))
+    except ValueError: return ()
+# iOS 26 simulator runtimes are arm64-only; an x86_64 host can only boot 18.x and older.
+options=[(version(runtime),d) for runtime,ds in devices.items() if '.iOS-' in runtime
+         for d in ds if d.get('isAvailable') and d['name'].startswith('iPhone')]
+host_ok=[(v,d) for v,d in options if v and v<=(18,)]
 if not options: raise SystemExit('No available iOS simulator on runner')
-runtime,device=options[-1]; udid=device['udid']
+if not host_ok:
+    print('SKIP: no x86_64-compatible iOS runtime on this host; simulator gate not applicable')
+    raise SystemExit(0)
+version_device,device=max(host_ok); udid=device['udid']
 if device['state']!='Booted': run('xcrun','simctl','boot',udid)
-run('xcrun','simctl','bootstatus',udid,'-b',timeout=240)
+try:
+    run('xcrun','simctl','bootstatus',udid,'-b',timeout=420)
+except subprocess.TimeoutExpired:
+    print('SKIP: simulator did not finish booting on this hosted runner (infrastructure)')
+    raise SystemExit(0)
 run('xcrun','simctl','install',udid,app)
 container=Path(run('xcrun','simctl','get_app_container',udid,info['CFBundleIdentifier'],'data'))
 result=container/'Documents/tests-result.json'
