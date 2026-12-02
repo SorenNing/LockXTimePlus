@@ -97,7 +97,8 @@ static void RunTests(UIWindow *window) {
 @implementation LXTTestDelegate
 - (BOOL)application:(UIApplication *)app didFinishLaunchingWithOptions:(NSDictionary *)options {
     (void)app; (void)options;
-    self.window=[[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
+    // Geometry tests need a deterministic viewport, not the deprecated global screen.
+    self.window=[[UIWindow alloc] initWithFrame:CGRectMake(0,0,390,844)];
     self.window.rootViewController=[UIViewController new];
     [self.window makeKeyAndVisible];
     dispatch_async(dispatch_get_main_queue(), ^{ RunTests(self.window); });

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Structural checks supplement (not replace) native UIKit runtime tests."""
 from pathlib import Path
-import plistlib, re, struct
+import ast, plistlib, re, struct
 P=Path(__file__).resolve().parents[1]
 checks=[]
 def check(ok,label):
@@ -45,6 +45,25 @@ check('dispatch_get_main_queue()' in source,'Main queue refresh')
 for forbidden in ['SBSRelaunchAction','FBSSystemService','killall','posix_spawn','system(','doRespring','m34 =']:
     check(forbidden not in source+controller,'No unsafe/fake path '+forbidden)
 check(not (P/'Tweak.xm').exists(),'No obsolete source built by mistake')
+check('lxtSpecifiers' not in controller and bool(re.search(
+    r'if\s*\(!_specifiers\)\s*_specifiers\s*=\s*\[self loadSpecifiersFromPlistName:@"Root" target:self\];\s*return _specifiers;', controller)),
+    'Settings controller uses inherited specifier cache')
+check(bool(re.search(r'-\s*\(void\)reloadSpecifiers\s*\{\s*_specifiers\s*=\s*nil;\s*\[super reloadSpecifiers\];',controller)),
+    'Settings reload invalidates inherited cache')
+runner=ast.parse((P/'tests/run_uikit.py').read_text())
+compile_args=[]
+for node in ast.walk(runner):
+    if isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id=='run':
+        args=[arg.value if isinstance(arg,ast.Constant) else None for arg in node.args]
+        if 'clang' in args and 'tests/UIKitTests.m' in args: compile_args.append(args)
+check(len(compile_args)==1,'One explicit UIKit test compilation command')
+args=compile_args[0]
+frameworks={args[i+1] for i in range(len(args)-1) if args[i]=='-framework'}
+check({'UIKit','Foundation','QuartzCore','CoreGraphics','CoreFoundation'} <= frameworks,
+    'UIKit test links all directly used frameworks')
+check('-Werror' in args,'UIKit tests retain strict warning checks')
+check('UIScreen.mainScreen' not in (P/'tests/UIKitTests.m').read_text(),
+    'UIKit test does not use deprecated global screen accessor')
 for file in P.rglob('*.plist'):
     if '.git' not in file.parts: plistlib.loads(file.read_bytes())
 print(f'{len(checks)} source/resource checks PASS')

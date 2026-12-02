@@ -3,19 +3,15 @@
 #import <notify.h>
 #import "../LXTPreferences.h"
 
-@interface LXTRootListController ()
-@property(nonatomic, strong) NSMutableArray *lxtSpecifiers;
-@end
-
 @implementation LXTRootListController
 
 - (NSMutableArray *)specifiers {
-    if (!self.lxtSpecifiers) self.lxtSpecifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
-    return self.lxtSpecifiers;
+    if (!_specifiers) _specifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
+    return _specifiers;
 }
 
 - (void)reloadSpecifiers {
-    self.lxtSpecifiers = nil;
+    _specifiers = nil;
     [super reloadSpecifiers];
 }
 

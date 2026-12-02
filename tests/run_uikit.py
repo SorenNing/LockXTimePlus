@@ -15,7 +15,7 @@ sdk=run('xcrun','--sdk','iphonesimulator','--show-sdk-path')
 app=P/'build/UIKitTests.app'; app.mkdir(parents=True,exist_ok=True)
 info={'CFBundleIdentifier':'com.ning.lockxtimeplus.tests','CFBundleExecutable':'UIKitTests','CFBundleName':'UIKitTests','CFBundlePackageType':'APPL','CFBundleVersion':'1','CFBundleShortVersionString':'1.0','MinimumOSVersion':'14.0','LSRequiresIPhoneOS':True,'UIDeviceFamily':[1,2],'CFBundleSupportedPlatforms':['iPhoneSimulator'],'UILaunchScreen':{}}
 (app/'Info.plist').write_bytes(plistlib.dumps(info))
-run('xcrun','--sdk','iphonesimulator','clang','-target',arch+'-apple-ios14.0-simulator','-isysroot',sdk,'-fobjc-arc','-fblocks','-Wall','-Wextra','-Werror','-O1','-Wl,-export_dynamic','tests/UIKitTests.m','-framework','UIKit','-framework','Foundation','-framework','QuartzCore','-o',app/'UIKitTests')
+run('xcrun','--sdk','iphonesimulator','clang','-target',arch+'-apple-ios14.0-simulator','-isysroot',sdk,'-fobjc-arc','-fblocks','-Wall','-Wextra','-Werror','-O1','-Wl,-export_dynamic','tests/UIKitTests.m','-framework','UIKit','-framework','Foundation','-framework','QuartzCore','-framework','CoreGraphics','-framework','CoreFoundation','-o',app/'UIKitTests')
 run('codesign','--force','--sign','-','--timestamp=none',app)
 devices=json.loads(run('xcrun','simctl','list','devices','available','--json'))['devices']
 options=[(runtime,d) for runtime,ds in devices.items() if '.iOS-' in runtime for d in ds if d.get('isAvailable') and d['name'].startswith('iPhone')]
