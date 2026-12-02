@@ -3,15 +3,23 @@
 #import <notify.h>
 #import "../LXTPreferences.h"
 
+// PSListController keeps its specifiers in a private ivar. Referencing it directly
+// emits an _OBJC_IVAR_$_PSListController._specifiers symbol that the private
+// Preferences framework does not export, so the preference bundle fails to link.
+// KVC reaches the same storage without a link-time ivar symbol.
 @implementation LXTRootListController
 
 - (NSMutableArray *)specifiers {
-    if (!_specifiers) _specifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
-    return _specifiers;
+    NSMutableArray *cached = [self valueForKey:@"_specifiers"];
+    if (!cached) {
+        cached = [self loadSpecifiersFromPlistName:@"Root" target:self];
+        [self setValue:cached forKey:@"_specifiers"];
+    }
+    return cached;
 }
 
 - (void)reloadSpecifiers {
-    _specifiers = nil;
+    [self setValue:nil forKey:@"_specifiers"];
     [super reloadSpecifiers];
 }
 

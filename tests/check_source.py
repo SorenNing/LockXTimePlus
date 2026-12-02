@@ -57,11 +57,12 @@ check('v<=(18,)' in runner_text and 'arm64-only' in runner_text,
     'Simulator gate skips arm64-only runtimes on x86_64 hosts')
 check('TimeoutExpired' in runner_text,'Simulator boot timeout is treated as infrastructure')
 check('sys.platform' in (P/'tools/build_native.py').read_text(),'Package script requires genuine macOS toolchain')
-check('lxtSpecifiers' not in controller and bool(re.search(
-    r'if\s*\(!_specifiers\)\s*_specifiers\s*=\s*\[self loadSpecifiersFromPlistName:@"Root" target:self\];\s*return _specifiers;', controller)),
-    'Settings controller uses inherited specifier cache')
-check(bool(re.search(r'-\s*\(void\)reloadSpecifiers\s*\{\s*_specifiers\s*=\s*nil;\s*\[super reloadSpecifiers\];',controller)),
-    'Settings reload invalidates inherited cache')
+check('lxtSpecifiers' not in controller,'Settings controller keeps the inherited specifier cache')
+controller_code='\n'.join(l for l in controller.splitlines() if not l.strip().startswith('//')).replace('@"_specifiers"','""')
+check(not re.search(r'(?<![@\w])_specifiers\b', controller_code),
+    'No direct private ivar reference (it has no exported link symbol)')
+check('[self valueForKey:@"_specifiers"]' in controller and '[super reloadSpecifiers]' in controller,
+    'Inherited specifier cache is reached through KVC')
 runner=ast.parse((P/'tests/run_uikit.py').read_text())
 compile_args=[]
 for node in ast.walk(runner):
