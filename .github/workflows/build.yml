@@ -8,7 +8,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: macos-latest
+    # Intel x64 image: the arm64 macOS pool is capacity-starved and cancels queued jobs.
+    runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
       - name: Checkout exact source commit

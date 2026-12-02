@@ -24,7 +24,7 @@ Lock-screen clock X/Y stretching, derived from [xien999/LockXTime](https://githu
 
 ## 构建与安装
 
-GitHub Actions 仅 `workflow_dispatch` 手工触发，不因 push 自动构建。`macos-latest` 原生编译、签名并分别打包：
+GitHub Actions 仅 `workflow_dispatch` 手工触发，不因 push 自动构建。`macos-15-intel`（x64，交叉编译 arm64/arm64e）原生编译、签名并分别打包：
 
 - `iphoneos-arm64`：普通 rootless，文件位于 `var/jb/`。
 - `iphoneos-arm64e`：RootHide；独立处理路径、依赖及签名，并检查真实 arm64e ABI。

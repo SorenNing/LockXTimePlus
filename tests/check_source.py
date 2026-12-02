@@ -45,6 +45,10 @@ check('dispatch_get_main_queue()' in source,'Main queue refresh')
 for forbidden in ['SBSRelaunchAction','FBSSystemService','killall','posix_spawn','system(','doRespring','m34 =']:
     check(forbidden not in source+controller,'No unsafe/fake path '+forbidden)
 check(not (P/'Tweak.xm').exists(),'No obsolete source built by mistake')
+workflow=(P/'.github/workflows/build.yml').read_text()
+check('workflow_dispatch:' in workflow and '\n  push:' not in workflow,'Manual-only trigger')
+check('runs-on: macos-15-intel' in workflow,'x64 macOS runner avoids arm64 capacity queue')
+check('sys.platform' in (P/'tools/build_native.py').read_text(),'Package script requires genuine macOS toolchain')
 check('lxtSpecifiers' not in controller and bool(re.search(
     r'if\s*\(!_specifiers\)\s*_specifiers\s*=\s*\[self loadSpecifiersFromPlistName:@"Root" target:self\];\s*return _specifiers;', controller)),
     'Settings controller uses inherited specifier cache')

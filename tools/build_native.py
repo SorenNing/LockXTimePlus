@@ -112,7 +112,7 @@ def build(arch,sdk,includes,version,commit):
     return receipt
 
 def main():
-    assert sys.platform=='darwin','Build on macos-latest with genuine Xcode ld64, not Linux.'
+    assert sys.platform=='darwin','Build on a macOS runner with genuine Xcode ld64, not Linux.'
     run(sys.executable,'tests/check_source.py')
     includes=prepare();sdk=run('xcrun','--sdk','iphoneos','--show-sdk-path',capture=True)
     control=(ROOT/'control').read_text();version=re.search(r'^Version:\s*(\S+)',control,re.M).group(1)
